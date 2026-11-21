@@ -13,6 +13,7 @@ CATEGORIES: dict[str, dict[str, str]] = {
     "EMAIL":   {"label": "E-Mail",            "color": "#2e86de"},
     "TELEFON": {"label": "Telefon",           "color": "#f368e0"},
     "IBAN":    {"label": "IBAN",              "color": "#ff9f43"},
+    "BETRAG":  {"label": "Betrag",            "color": "#8c6bb1"},
     "KENNUNG": {"label": "Kennung / Nummer",  "color": "#8395a7"},
 }
 
@@ -82,7 +83,7 @@ LAYA_CHOICE_CRITERIA: dict[str, str] = {
     "ADRESSE": "Straße mit Hausnummer oder Postleitzahl",
     "DATUM": "Kalenderdatum",
     "KENNUNG": "Nummer oder Kennung wie Kunden-, Vertrags- oder Kontonummer",
-    "NICHT_SENSIBEL": "Allgemeines Wort, Fachbegriff, Wochentag oder Betrag",
+    "NICHT_SENSIBEL": "Allgemeines Wort, Fachbegriff oder Wochentag",
 }
 # Laya darf die Kategorie nur ändern, wenn es sehr sicher ist und der Erkenner unsicher war
 # (Laya hielt sonst "Herr Okonkwo" für einen Ort und "Deutsche Kreditbank" für eine Kennung).

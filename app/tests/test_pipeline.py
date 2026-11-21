@@ -2,9 +2,13 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
+
 from fidelius.detectors.base import RawHit
+from fidelius.detectors.regex_det import detect_regex
 from fidelius.models import AnalyzeRequest, Entity
 from fidelius.pipeline import Pipeline
+from fidelius.placeholders import deanonymize
 
 TEXT = "Herr Emre Yilmaz wohnt in Berlin."
 
@@ -33,6 +37,56 @@ class FakeDetector:
     def __call__(self, text: str) -> list[RawHit]:
         self.called = True
         return self.hits
+
+
+@pytest.mark.parametrize("probability", [0.1, 0.9])
+@pytest.mark.parametrize("text, expected", [
+    (
+        "Bitte bestätigen Sie den angebotenen Preis von 1.250,00 Euro. "
+        "Die monatliche Gebühr beträgt 49,90 EUR.",
+        "Bitte bestätigen Sie den angebotenen Preis von [BETRAG_1]. "
+        "Die monatliche Gebühr beträgt [BETRAG_2].",
+    ),
+    (
+        "Die Reparaturkosten betragen 3.750,50 €. Nach Abzug der Selbstbeteiligung "
+        "von 500 Euro ergibt sich eine Auszahlung von 3.250,50 €.",
+        "Die Reparaturkosten betragen [BETRAG_1]. Nach Abzug der Selbstbeteiligung "
+        "von [BETRAG_2] ergibt sich eine Auszahlung von [BETRAG_3].",
+    ),
+    ("| Preis | 12,50  EUR |", "| Preis | [BETRAG_1] |"),
+    ("Preis: 49,90 EUR, erneut 49,90 EUR.", "Preis: [BETRAG_1], erneut [BETRAG_1]."),
+])
+def test_euro_amounts_are_replaced_and_restored_even_below_gate(probability, text, expected):
+    pipeline = Pipeline(laya=FakeLaya(gate_probability=probability), detectors=[detect_regex])
+
+    res = pipeline.analyze(AnalyzeRequest(text=text))
+
+    assert res.anonymized_text == expected
+    assert deanonymize(res.anonymized_text, res.mapping) == text
+    assert all(e.category == "BETRAG" for e in res.entities)
+
+
+def test_euro_amount_replacement_can_be_undone_by_user():
+    text = "Preis: 49,90 EUR."
+    pipeline = Pipeline(laya=FakeLaya(), detectors=[detect_regex])
+    res = pipeline.analyze(AnalyzeRequest(text=text))
+    assert res.anonymized_text == "Preis: [BETRAG_1]."
+
+    rejected = [e.model_copy(update={"status": "rejected_user"}) for e in res.entities]
+    _, restored, mapping = pipeline.apply(text, rejected)
+
+    assert restored == text
+    assert mapping == []
+
+
+def test_euro_category_can_be_excluded():
+    text = "Preis: 49,90 EUR."
+    pipeline = Pipeline(laya=FakeLaya(), detectors=[detect_regex])
+
+    res = pipeline.analyze(AnalyzeRequest(text=text, categories=["PERSON"]))
+
+    assert res.anonymized_text == text
+    assert res.mapping == []
 
 
 def test_harmless_text_skips_detection_and_laya_check():

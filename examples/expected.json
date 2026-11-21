@@ -95,7 +95,12 @@
       {"text": "Rainer Scholz", "category": "PERSON"},
       {"text": "0152 288 173 86", "category": "TELEFON"},
       {"text": "r.scholz@wohnpark-sued.example", "category": "EMAIL"},
-      {"text": "18.09.2026", "category": "DATUM"}
+      {"text": "18.09.2026", "category": "DATUM"},
+      {"text": "480,00 EUR", "category": "BETRAG"},
+      {"text": "1.290,00 EUR", "category": "BETRAG"},
+      {"text": "2.110,00 EUR", "category": "BETRAG"},
+      {"text": "1.760,00 EUR", "category": "BETRAG"},
+      {"text": "5.640,00 EUR", "category": "BETRAG"}
     ],
     "keep": ["Notdienst Sanitär", "Trocknung", "Spülkasten", "Gesamt"]
   },

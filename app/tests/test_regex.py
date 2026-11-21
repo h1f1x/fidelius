@@ -41,6 +41,35 @@ def test_dates():
     assert ("DATUM", "2026-05-03") in r
 
 
+@pytest.mark.parametrize("amount", [
+    "1.250,00 Euro", "49,90 EUR", "3.750,50 €", "500 Euro", "3.250,50 €",
+    "1250€", "€1250", "EUR 1,250.00", "1,250.00 EUR", "12.50 euro",
+    "0,99 €", "0 Euro", "-49,90 EUR", "−49,90 €", "+49,90 €", "€ -49,90",
+    "1 250,00 €", "1\u00a0250,00\u00a0EUR", "1\u202f250,00\u202f€", "500,- Euro",
+    "12,50  EUR", "1.250.000,00 Euro", "1,250,000.00 EUR",
+])
+def test_euro_amounts(amount):
+    hits = detect_regex(f"Preis: {amount}. Vielen Dank.")
+    assert [(h.category, h.text) for h in hits] == [("BETRAG", amount)]
+    hit = hits[0]
+    assert f"Preis: {amount}. Vielen Dank."[hit.start:hit.end] == amount
+
+
+def test_adjacent_amounts_and_unicode_offsets():
+    text = "Gebühren: 49,90€,500 Euro;€12.50."
+    assert [(h.category, h.text) for h in detect_regex(text)] == [
+        ("BETRAG", "49,90€"), ("BETRAG", "500 Euro"), ("BETRAG", "€12.50"),
+    ]
+
+
+@pytest.mark.parametrize("text", [
+    "2026 und 49,90", "50 Prozent", "50 Europäer", "50 Eurostat", "EURopa 500",
+    "ABC1250 EUR", "12.10.2026 Euro", "€12.10.2026", "1.250,00\nEuro", "Betrag\n500\nEuro",
+])
+def test_numbers_without_euro_amount_are_not_amounts(text):
+    assert not any(h.category == "BETRAG" for h in detect_regex(text))
+
+
 def test_street():
     assert ("ADRESSE", "Musterstraße 12a") in cats("Wohnhaft in der Musterstraße 12a, 10115 Berlin")
 
@@ -108,6 +137,7 @@ def repeat_to(unit, length):
         "DE89 3704 0044 0532 0130 00 ",  # Telefon-Kandidaten, die alle mit einer IBAN kollidieren
         "03.05.2026 ",
         "B-AB 12 ",
+        "1.250,00 EUR,",
     ],
 )
 def test_many_candidates_stay_linear(unit):

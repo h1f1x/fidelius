@@ -8,14 +8,15 @@ auf dem die App läuft.
 ## Was passiert mit einem Text
 
 1. **Laya bewertet** den ganzen Text: Enthält er personenbezogene Daten? Drei Fragen, der Höchstwert
-   über alle Absätze zählt. Unter dem Schwellwert (Standard 0,5) endet der Lauf; „Trotzdem
-   anonymisieren“ überspringt das Gate.
+   über alle Absätze zählt. Unter dem Schwellwert (Standard 0,5) endet der Lauf, außer der Text
+   enthält einen expliziten Euro-Betrag. „Trotzdem anonymisieren“ überspringt das Gate.
 2. **Drei Erkenner finden Treffer**, parallel:
    - GLiNER2-PII (`fastino/gliner2-privacy-filter-PII-multi`), mehrsprachig, 42 PII-Labels
    - spaCy `de_core_news_lg` für Personen, Orte, Organisationen
    - Regex für E-Mail-Adresse, Telefon, IBAN (mit Prüfsumme), Datum, Straße mit Hausnummer, Kennungen
      hinter Schlüsselwörtern (Versicherungsschein-Nr., Kundennummer, Aktenzeichen …), Steuer-ID,
-     Sozialversicherungsnummer, Kfz-Kennzeichen
+     Sozialversicherungsnummer, Kfz-Kennzeichen sowie Euro-Beträge mit `€`, `EUR` oder `Euro`
+     vor oder hinter der Zahl, etwa `1.250,00 Euro`, `49,90 €` oder `EUR 1,250.00`
 3. **Zusammenführen**: Überlappende Treffer werden vereint. Regex-Spans gewinnen, sonst der längste
    Span. Treffer über Zeilenumbrüche oder Tabellenzellen hinweg werden abgeschnitten.
 4. **Laya bestätigt jeden Modell-Treffer** im Satzkontext (Person, Organisation, Ort, Adresse, Datum,
@@ -23,8 +24,8 @@ auf dem die App läuft.
    ausgegraut gezeigt. Eine Umkategorisierung nimmt Laya nur vor, wenn es sehr sicher ist (≥ 0,95)
    und der Erkenner unsicher war (nur spaCy). Regex-Treffer werden nicht nachgefragt.
 5. **Platzhalter**: `[PERSON_1]`, `[ORG_1]`, `[ORT_1]`, `[ADRESSE_1]`, `[DATUM_1]`, `[EMAIL_1]`,
-   `[TELEFON_1]`, `[IBAN_1]`, `[KENNUNG_1]`. Gleicher Wert bekommt denselben Platzhalter, auch in
-   Varianten: „Herr Müller“, „Müller“, „T. Müller“, „Müller, Thomas“ und „Thomas Müller“ landen auf
+   `[TELEFON_1]`, `[IBAN_1]`, `[BETRAG_1]`, `[KENNUNG_1]`. Gleicher Wert bekommt denselben
+   Platzhalter, auch in Varianten: „Herr Müller“, „Müller“, „T. Müller“, „Müller, Thomas“ und „Thomas Müller“ landen auf
    einem Platzhalter, wenn die Zuordnung eindeutig ist.
 
 Die Zuordnungstabelle liegt nur im Browser (localStorage) und kann als JSON exportiert und wieder
@@ -196,7 +197,9 @@ Kategorien, Farben, Label-Zuordnungen und die Laya-Fragen stehen in `app/fideliu
 - Wörter, die Ort und Sache zugleich sind („Essen“), werden als Ort erkannt. Per Klick ablehnen.
 - Firmennamen mit Nachnamen („Malerbetrieb Lutz“) werden teils als Person erkannt. Für die
   Anonymisierung ist das unschädlich, der Platzhalter ist nur anders benannt.
-- Reine Jahreszahlen und Wochentage bleiben stehen, Beträge ebenfalls.
+- Reine Jahreszahlen und Wochentage bleiben stehen. Euro-Beträge werden bei expliziter
+  Währungsangabe ersetzt; Zahlen ohne Währung und Beträge in anderen Währungen werden durch
+  die neue Betragsregel nicht erfasst.
 - Laufzeit auf CPU: 5 bis 12 Sekunden je Text, davon der größte Teil die Laya-Bestätigung
   (rund 0,2 s je Treffer). Ohne Bestätigung (Häkchen in der UI) rund 2 bis 5 Sekunden. Wie schnell
   die laufende Maschine ist, misst die App beim Start selbst (Kalibrierung mit drei

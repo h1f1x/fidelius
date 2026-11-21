@@ -59,6 +59,10 @@ _CELL_BREAK = re.compile(r"\n|\t|\||\s{2,}")
 def _cut_at_newline(h: RawHit) -> RawHit:
     """Kein Treffer über Zeilenumbruch, Tab, Tabellenstrich oder Mehrfach-Leerzeichen hinweg:
     spaCy klebt sonst Signatur und Anrede oder Tabellenzellen zusammen."""
+    # Das Euro-Muster überschreitet keine Zellgrenzen. Mehrere Leerzeichen zwischen Zahl und
+    # Währung gehören aber zum Treffer und müssen für eine vollständige Rückübersetzung bleiben.
+    if h.source == "regex" and h.label == "euro_amount":
+        return h
     m = _CELL_BREAK.search(h.text)
     if not m:
         return h

@@ -1,4 +1,4 @@
-"""Regex-Erkenner für deterministische Muster: E-Mail, Telefon, IBAN, Datum, Straße, Kennungen."""
+"""Regex-Erkenner für E-Mail, Telefon, IBAN, Datum, Straße, Kennungen und Euro-Beträge."""
 from __future__ import annotations
 
 from bisect import bisect_right
@@ -93,6 +93,39 @@ _PHONE = _bounded(
 )
 
 _IBAN = _bounded(r"[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?")
+
+# Explizite Euro-Angaben, deutsch oder englisch formatiert. Nur horizontale Leerzeichen:
+# Ein Betrag darf nicht in die nächste Zeile oder Tabellenzelle hineinreichen.
+_MONEY_SPACE = r"[ \x{00a0}\x{202f}]*"
+_MONEY_NUMBER = (
+    r"(?:\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?"
+    r"|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?"
+    r"|\d{1,3}(?:[ \x{00a0}\x{202f}]\d{3})+(?:[.,]\d{1,2})?"
+    r"|\d+(?:[.,]\d{1,2})?)(?:[.,]-)?"
+)
+_EURO = r"(?:€|(?i:Euros?|EUR))"
+_SIGNED_MONEY = r"[+−\-]?" + _MONEY_NUMBER
+_EURO_AMOUNT = _bounded(
+    r"(?:" + _SIGNED_MONEY + _MONEY_SPACE + _EURO
+    + "|" + _EURO + _MONEY_SPACE + _SIGNED_MONEY + ")",
+)
+
+
+def _euro_spans(text: str, raw: bytes) -> Iterator[tuple[int, int]]:
+    for s, e in _spans(_EURO_AMOUNT, text, raw):
+        # Keine Reststücke fehlerhafter Zahlen oder Datumsangaben wie „12.10.2026 Euro“.
+        if s >= 2 and text[s - 1] in ".," and text[s - 2].isdecimal():
+            continue
+        if (e + 1 < len(text) and text[e - 1].isdecimal()
+                and text[e] in ".," and text[e + 1].isdecimal()):
+            continue
+        yield s, e
+
+
+def has_euro_amount(text: str) -> bool:
+    """Explizite Euro-Beträge dürfen nicht am personenbezogenen Modell-Gate scheitern."""
+    return next(_euro_spans(text, text.encode()), None) is not None
+
 
 _MONTHS = (
     "Januar|Februar|März|Maerz|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|"
@@ -205,6 +238,8 @@ def detect_regex(text: str) -> list[RawHit]:
             add(s, e, "IBAN", "iban")
     for s, e in _spans(_DATE, text, raw):
         add(s, e, "DATUM", "date")
+    for s, e in _euro_spans(text, raw):
+        add(s, e, "BETRAG", "euro_amount")
     for s, e in _spans(_STREET, text, raw):
         add(s, _street_end(text, e), "ADRESSE", "street")
     id_group = _ID_KEYWORD.groupindex["id"]  # RE2-Treffer kennen Gruppen nur per Nummer.

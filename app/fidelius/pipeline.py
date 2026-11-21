@@ -12,7 +12,7 @@ from typing import Literal, get_args
 from . import build_info, config
 from .detectors.base import RawHit
 from .detectors.gliner import detect_gliner
-from .detectors.regex_det import detect_regex
+from .detectors.regex_det import detect_regex, has_euro_amount
 from .detectors.spacy_det import detect_spacy
 from .laya_client import LayaClient
 from .merge import merge_hits
@@ -57,6 +57,10 @@ class Pipeline:
             gate_note = f"Laya nicht erreichbar ({exc.__class__.__name__}); Gate übersprungen."
         timing.gate_ms = self._ms(t0)
         sensitive = prob is None or prob >= threshold
+        # Euro-Beträge sind auch ohne Personenbezug zu ersetzen. Die Modellwahrscheinlichkeit
+        # bleibt unverändert; nur die Entscheidung, die Erkennung auszuführen, wird erweitert.
+        if not sensitive and "BETRAG" in allowed:
+            sensitive = has_euro_amount(text)
         gate = Gate(probability=prob, threshold=threshold, sensitive=sensitive,
                     skipped=req.force, note=gate_note)
 
