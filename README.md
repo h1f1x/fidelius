@@ -28,8 +28,9 @@ auf dem die App läuft.
    Platzhalter, auch in Varianten: „Herr Müller“, „Müller“, „T. Müller“, „Müller, Thomas“ und „Thomas Müller“ landen auf
    einem Platzhalter, wenn die Zuordnung eindeutig ist.
 
-Die Zuordnungstabelle liegt nur im Browser (localStorage) und kann als JSON exportiert und wieder
-importiert werden. Die Rückübersetzung läuft rein in JavaScript und erkennt auch umformatierte
+Die Zuordnungstabelle liegt nur im Browser (sessionStorage) und kann als JSON exportiert und wieder
+importiert werden. Gespeichert ist immer nur der aktuelle Stand, kein Verlauf früherer Anfragen.
+Er bleibt beim Neuladen der Seite erhalten und verschwindet, sobald der Tab geschlossen wird. Die Rückübersetzung läuft rein in JavaScript und erkennt auch umformatierte
 Platzhalter wie `PERSON_1`, `[Person 1]` oder `**[PERSON_1]**`.
 
 ## Starten

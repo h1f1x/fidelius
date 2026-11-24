@@ -1,5 +1,5 @@
 /* Sensible Inhalte für ChatGPT ersetzen: UI-Logik. Der Server ist zustandslos; Treffer, Tabelle und
-   Text liegen im Browser (localStorage). */
+   Text liegen im Browser (sessionStorage): nur der aktuelle Stand, nur solange der Tab offen ist. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const SOURCE_BADGE = { gliner: "G", spacy: "S", regex: "R" };
@@ -47,8 +47,10 @@
     clearTimeout(btn.copiedTimer);
     btn.copiedTimer = setTimeout(() => { btn.textContent = btn.dataset.label; btn.classList.remove("copied"); btn.style.minWidth = ""; }, 2000);
   }
-  function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
-  function load() { try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (s && s.text) state = s; } catch {} }
+  function save() { try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+  // Ältere Versionen hielten den Stand dauerhaft im localStorage; dort wird er entfernt.
+  try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  function load() { try { const s = JSON.parse(sessionStorage.getItem(STORAGE_KEY)); if (s && s.text) state = s; } catch {} }
   async function api(path, body, signal) {
     const r = await fetch(path, { ...(body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}), signal });
     if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => ({}))).detail || r.statusText), { status: r.status });

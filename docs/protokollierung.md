@@ -135,7 +135,7 @@ soweit nicht anders angegeben.
 | Technische Meldungen begrenzt | `compose.yaml`: `x-logging`, json-file mit `max-size: 10m`, `max-file: 3` |
 | Tests und versionierter Stand vor jedem Deploy | `scripts/deploy.sh`, `docs/deployen.md` |
 | fidelius sieht nur die Adresse des Proxys | uvicorn wertet `X-Forwarded-For` nur von `127.0.0.1` aus (Standard von `--forwarded-allow-ips`, auf der VM nicht geändert); im Access-Log vom 8.10. standen nur `127.0.0.1`, die VM selbst und eine interne Adresse |
-| Zuordnung und Rückübersetzung nur im Browser | `app/fidelius/static/app.js`: Zustand in `localStorage`, Rückübersetzung in `deanonymize` |
+| Zuordnung und Rückübersetzung nur im Browser | `app/fidelius/static/app.js`: nur der aktuelle Zustand in `sessionStorage`, Rückübersetzung in `deanonymize` |
 | Keine Cookies | weder `app/fidelius/main.py` noch `app/fidelius/static/` setzen Cookies |
 | Laya speichert keine Texte | im Laya-Container keine neu geschriebenen Dateien außer dem Modell-Cache; Laya loggt nur Aufrufe aus dem App-Container |
 | Überwachungsdienst | ein Überwachungs-Agent auf der VM, verbunden mit einem Hub im VM-Netz; kann auf Abruf die letzten 200 Zeilen eines Container-Logs liefern |
