@@ -56,7 +56,9 @@ Zahl der Prüfungen je Tag und je Stunde, immer über alle Nutzenden zusammen.
 einzelnen Seitenaufrufe mit Netzadressen schreibt sie nicht. Die Meldungen sind auf 30 MB je Dienst
 begrenzt; ältere werden überschrieben.
 
-**Löschfrist.** Geplant ist, das Nutzungsprotokoll nach 14 Tagen zu löschen
+**Löschfrist.** Geplant ist, das Nutzungsprotokoll nach einer einstellbaren Frist zu löschen,
+standardmäßig nach 32 Tagen. So deckt das Protokoll den längsten Auswertungszeitraum von
+30 Tagen vollständig ab
 ([#6](https://github.com/h1f1x/fidelius/issues/6)). Bis das umgesetzt ist, wird es nicht
 automatisch gelöscht.
 
@@ -83,7 +85,7 @@ automatisch gelöscht.
 - Bevor eine neue Version auf den Server kommt, laufen diese Tests. Aufgespielt wird nur ein
   versionierter, nachvollziehbarer Stand. Eine Ausnahme ist auf der Entwicklungsumgebung nur mit
   einem ausdrücklichen Schalter möglich.
-- Technische Meldungen sind in der Größe begrenzt, das Nutzungsprotokoll wird nach 14 Tagen
+- Technische Meldungen sind in der Größe begrenzt, das Nutzungsprotokoll wird nach der Löschfrist
   gelöscht (geplant, siehe oben).
 
 ## 5. Organisatorische Absicherung
@@ -111,7 +113,7 @@ nicht mit denen von fidelius zusammenführen.
 
 ## Offene Punkte
 
-- Die Löschfrist von 14 Tagen für das Nutzungsprotokoll ist noch nicht umgesetzt
+- Die Löschfrist für das Nutzungsprotokoll ist noch nicht umgesetzt
   ([#6](https://github.com/h1f1x/fidelius/issues/6)).
 - Was ein Anmeldedienst bei einer späteren Anmeldung über die Person protokolliert, steht erst fest,
   wenn klar ist, welcher es wird ([#4](https://github.com/h1f1x/fidelius/issues/4)).
