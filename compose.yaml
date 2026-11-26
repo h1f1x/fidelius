@@ -21,7 +21,7 @@ services:
       LAYA_THREADS: "${OMP_NUM_THREADS:-4}"
       OMP_NUM_THREADS: "${OMP_NUM_THREADS:-4}"
       LAYA_LOG_LEVEL: "info"
-      HF_HUB_OFFLINE: "${HF_HUB_OFFLINE:-0}"
+      HF_HUB_OFFLINE: "${HF_HUB_OFFLINE:-1}"
     volumes:
       - laya-model-cache:/home/laya/.cache/huggingface
     logging: *logging

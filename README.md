@@ -47,7 +47,8 @@ open http://localhost:8080
 Ports und Schwellwerte lassen sich über `.envrc` setzen (Vorlage `.envrc.example`).
 
 Der Laya-Container lädt seinen Checkpoint beim ersten Start in ein Docker-Volume, die App hat
-GLiNER2-PII und spaCy bereits im Image. Danach läuft alles ohne Internet (`HF_HUB_OFFLINE=1`).
+GLiNER2-PII und spaCy bereits im Image. Danach läuft alles ohne Verbindung zu
+Hugging Face. Bricht das erste Laden ab, wiederholt `HF_HUB_OFFLINE=0 make up` es.
 
 | Dienst | Port | Inhalt |
 |---|---|---|

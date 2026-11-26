@@ -28,6 +28,6 @@ echo "App bindet an $(sed -n 's/^APP_BIND=//p' .env)"
 mkdir -p local
 
 # Der erste Start lädt den Laya-Checkpoint, das kann dauern.
-docker compose up --build -d --wait --wait-timeout "$wait_timeout"
+env $(scripts/huggingface-offline.sh) docker compose up --build -d --wait --wait-timeout "$wait_timeout"
 docker compose ps
 echo "App lauscht auf $(docker compose port app 8080)"
