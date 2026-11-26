@@ -251,8 +251,8 @@
     } else {
       $("gateword").textContent = gateWord(p) + ".";
       $("gatetext").textContent = ran
-        ? (g.sensitive ? "Der Text wurde anonymisiert." : "Der Text wurde auf deinen Wunsch trotzdem anonymisiert.")
-        : "Eine Anonymisierung ist wahrscheinlich nicht nötig. Trotzdem anonymisieren?";
+        ? (g.sensitive ? "Sensible Angaben wurden ersetzt." : "Auf deinen Wunsch wurden trotzdem Angaben ersetzt.")
+        : "Ersetzen ist wahrscheinlich nicht nötig. Trotzdem ersetzen?";
     }
     $("force").classList.toggle("hidden", ran);
   }
@@ -296,9 +296,9 @@
   function renderResult() {
     const area = $("resultArea"), text = state.text || "";
     const ents = [...state.entities].sort((a, b) => a.start - b.start);
-    const empty = !text ? '<span class="hint">Hier erscheint der anonymisierte Text.</span>' : "";
-    area.innerHTML = `<div class="resulthead"><h2>Anonymisierter Text</h2><div class="seg"><button data-view="annot" class="${viewMode === "annot" ? "on" : ""}">mit Markierungen</button><button data-view="plain" class="${viewMode === "plain" ? "on" : ""}">so wie er kopiert wird</button></div><button id="copyAnon" class="primary">Anonymisierten Text kopieren</button></div>
-      <div class="viewnote">${viewMode === "annot" ? "Durchgestrichen = Original, farbig = Platzhalter. Kopiert wird nur der anonymisierte Text, ohne Originale. Klick auf eine Stelle, um sie zu ändern." : "Genau dieser Text landet in der Zwischenablage. Klick auf einen Platzhalter zeigt das Original."}</div>
+    const empty = !text ? '<span class="hint">Hier erscheint der Text mit Platzhaltern.</span>' : "";
+    area.innerHTML = `<div class="resulthead"><h2>Text mit Platzhaltern</h2><div class="seg"><button data-view="annot" class="${viewMode === "annot" ? "on" : ""}">mit Markierungen</button><button data-view="plain" class="${viewMode === "plain" ? "on" : ""}">so wie er kopiert wird</button></div><button id="copyAnon" class="primary">Text mit Platzhaltern kopieren</button></div>
+      <div class="viewnote">${viewMode === "annot" ? "Durchgestrichen = Original, farbig = Platzhalter. Kopiert wird nur der Text mit Platzhaltern, ohne Originale. Klick auf eine Stelle, um sie zu ändern." : "Genau dieser Text landet in der Zwischenablage. Klick auf einen Platzhalter zeigt das Original."}</div>
       <div class="annotated-text${viewMode === "plain" ? " plain" : ""}">${empty || tokens(text, ents, viewMode)}</div>`;
     area.querySelectorAll(".seg button").forEach((b) => { b.onclick = () => { viewMode = b.dataset.view; renderResult(); }; });
   }
@@ -325,10 +325,10 @@
     return { done, active: first < 0 ? 3 : first, notSensitive: !!g && !done1 };
   }
   function stepHint(st) {
-    if (st.notSensitive) return "Laut Einschätzung steht nichts Sensibles drin. Du kannst den Text so verwenden oder trotzdem anonymisieren.";
+    if (st.notSensitive) return "Laut Einschätzung steht nichts Sensibles drin. Du kannst den Text so verwenden oder trotzdem Angaben ersetzen.";
     return [
       "Füge den Text ein. Eingefügter Text wird sofort geprüft.",
-      "Prüf die Markierungen, dann kopiere den anonymisierten Text und füge ihn in ChatGPT ein.",
+      "Prüf die Markierungen und entscheide, ob der Text so weitergegeben werden darf. Dann kopiere ihn und füge ihn in ChatGPT ein.",
       "Füge die Antwort der KI ein und klick auf „Rückübersetzen“.",
       "Fertig. Die rückübersetzte Antwort kannst du jetzt kopieren.",
     ][st.active];
@@ -547,7 +547,7 @@
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("#copyAnon");
     if (!btn) return;
-    copy(state.anonymized || "", "Anonymisierter Text kopiert. Er enthält keine Markierungen und keine Originale.")
+    copy(state.anonymized || "", "Text mit Platzhaltern kopiert. Er enthält keine Markierungen und keine Originale.")
       .then((ok) => { if (ok && state.anonymized) { state.copied = true; save(); renderSteps(); confirmCopied(btn); } });
   });
   $("exportMap").onclick = exportMapping;

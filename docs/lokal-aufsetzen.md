@@ -64,7 +64,7 @@ Ticket:
 
 > Bitte WSL2 mit der Distribution Ubuntu 24.04 freigeben bzw. installieren
 > (`wsl --install -d Ubuntu-24.04`, benötigt die Windows-Features „Windows-Subsystem für Linux“ und
-> „VM-Plattform“). Zweck: lokale Docker-Container für eine Anonymisierungs-App, Daten verlassen den
+> „VM-Plattform“). Zweck: lokale Docker-Container für eine App, die sensible Angaben ersetzt, Daten verlassen den
 > Rechner nicht.
 
 ### 2. WSL mehr Speicher geben

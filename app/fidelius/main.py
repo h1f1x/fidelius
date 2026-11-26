@@ -34,7 +34,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="PII-Anonymisierung vor dem Prompting", version=build_info.version(),
+app = FastAPI(title="Sensible Angaben ersetzen vor dem Prompting", version=build_info.version(),
               lifespan=lifespan)
 
 

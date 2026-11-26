@@ -17,12 +17,12 @@
 </header>
 
 <div id="info" class="infobox hidden">
-  <p><strong>Was passiert:</strong> Du fügst einen Text ein. Die App prüft, ob darin Namen, Adressen, Telefonnummern, Kundennummern, Bankdaten oder Ähnliches vorkommen, und ersetzt diese Stellen durch Platzhalter wie <code>[PERSON_1]</code>. Den anonymisierten Text kopierst du in ChatGPT oder eine andere KI. Die Antwort fügst du in Schritt 3 wieder ein, und die Platzhalter werden gegen die echten Namen zurückgetauscht.</p>
-  <p><strong>Wie lang der Text sein darf:</strong> bis <span class="maxpages">etwa 15 Seiten</span>, gerechnet mit rund <span id="pageChars">3.300</span> Zeichen pro A4-Seite Fließtext. Längere Texte bitte in Teilen anonymisieren.</p>
+  <p><strong>Was passiert:</strong> Du fügst einen Text ein. Die App prüft, ob darin Namen, Adressen, Telefonnummern, Kundennummern, Bankdaten oder Ähnliches vorkommen, und ersetzt diese Stellen durch Platzhalter wie <code>[PERSON_1]</code>. Den Text mit Platzhaltern kopierst du in ChatGPT oder eine andere KI. Die Antwort fügst du in Schritt 3 wieder ein, und die Platzhalter werden gegen die echten Namen zurückgetauscht.</p>
+  <p><strong>Wie lang der Text sein darf:</strong> bis <span class="maxpages">etwa 15 Seiten</span>, gerechnet mit rund <span id="pageChars">3.300</span> Zeichen pro A4-Seite Fließtext. Längere Texte bitte in Teilen bearbeiten.</p>
   <p><strong>Was bleibt wo:</strong> Alles läuft auf diesem Rechner. Der Text wird an keinen Dienst im Internet geschickt. Die Tabelle, welcher Platzhalter wofür steht, liegt nur in deinem Browser.</p>
   <p><strong>Womit:</strong> Drei Erkenner suchen Treffer: GLiNER2-PII (ein mehrsprachiges Modell für personenbezogene Daten), spaCy (deutsches Sprachmodell für Namen, Orte, Firmen) und feste Muster für E-Mail-Adresse, Telefon, IBAN, Datum und Kennungen. Das Modell Laya bewertet vorab, ob der Text überhaupt sensible Inhalte enthält, und bestätigt danach jeden einzelnen Treffer im Satzzusammenhang.</p>
   <p><strong>Wenn etwas falsch erkannt wird:</strong> Klick auf die markierte Stelle. Dort kannst du den Treffer ablehnen (dann bleibt das Wort stehen) oder die Art ändern. Die Änderung gilt für alle Vorkommen desselben Werts.</p>
-  <p><strong>Expertenmodus:</strong> zeigt an jedem Treffer, welcher Erkenner ihn gefunden hat (G = GLiNER2-PII, S = spaCy, R = Muster, L✓/L✗ = Laya hat bestätigt/abgelehnt), dazu Laufzeiten und zwei Einstellungen: ab welcher Einschätzung automatisch anonymisiert wird und ob Laya jeden Treffer bestätigen soll.</p>
+  <p><strong>Expertenmodus:</strong> zeigt an jedem Treffer, welcher Erkenner ihn gefunden hat (G = GLiNER2-PII, S = spaCy, R = Muster, L✓/L✗ = Laya hat bestätigt/abgelehnt), dazu Laufzeiten und zwei Einstellungen: ab welcher Einschätzung automatisch ersetzt wird und ob Laya jeden Treffer bestätigen soll.</p>
 </div>
 
 <div id="error" class="errorbox hidden"></div>
@@ -42,19 +42,19 @@
         <select id="example"><option value="">– bitte wählen –</option></select>
       </div>
       <div class="row buttons">
-        <button id="run" class="primary">Anonymisieren</button>
+        <button id="run" class="primary">Angaben ersetzen</button>
         <progress id="progress" class="hidden" max="100" value="0" aria-label="Fortschritt der Prüfung, geschätzt" aria-describedby="elapsed"></progress>
         <span id="elapsed" class="muted"></span>
       </div>
       <div class="row controls expert-only">
-        <label>Automatisch anonymisieren ab <input id="threshold" type="range" min="0" max="1" step="0.05" value="0.5"> <span id="thresholdValue">0.50</span></label>
+        <label>Automatisch ersetzen ab <input id="threshold" type="range" min="0" max="1" step="0.05" value="0.5"> <span id="thresholdValue">0.50</span></label>
         <label><input id="layaCheck" type="checkbox" checked> Laya bestätigt jeden Treffer</label>
       </div>
       <div id="gate" class="gate hidden">
         <div class="gatehead">Enthält der Text sensible Inhalte? <strong id="gateword"></strong></div>
         <div class="gatebar"><div id="gatefill"></div><span id="gatemark"></span></div>
         <div id="gatetext" class="muted"></div>
-        <button id="force" class="hidden">Trotzdem anonymisieren</button>
+        <button id="force" class="hidden">Trotzdem ersetzen</button>
       </div>
       <div id="timing" class="timing expert-only"></div>
     </section>
@@ -102,16 +102,16 @@
     <h2 id="splashTitle">Sensible Inhalte ersetzen, bevor sie in die KI gehen</h2>
     <p class="muted">Namen, Adressen, Nummern und Bankdaten werden durch Platzhalter wie <code>[PERSON_1]</code> ersetzt. Die Antwort der KI bekommt die echten Angaben zurück.</p>
     <ol class="tiles">
-      <li><span class="icon" aria-hidden="true">📋</span><b>Text einfügen</b><span>wird geprüft und anonymisiert</span></li>
+      <li><span class="icon" aria-hidden="true">📋</span><b>Text einfügen</b><span>sensible Angaben werden ersetzt</span></li>
       <li><span class="icon" aria-hidden="true">🔍</span><b>Prüfen und kopieren</b><span>in ChatGPT oder eine andere KI</span></li>
       <li><span class="icon" aria-hidden="true">↩️</span><b>Antwort zurückübersetzen</b><span>Platzhalter werden wieder zu Namen</span></li>
     </ol>
     <div class="caution">
       <strong>Bitte beachten</strong>
       <ul>
-        <li>Die Erkennung ist nicht fehlerfrei. Lies den anonymisierten Text, bevor du ihn kopierst.</li>
+        <li>Die Erkennung ist nicht fehlerfrei. Lies den Text mit Platzhaltern, bevor du ihn kopierst. Ob er so weitergegeben werden darf, entscheidest du.</li>
         <li>Der Text verlässt diesen Server nicht. Welcher Platzhalter wofür steht, liegt nur in deinem Browser.</li>
-        <li>Brauchst du die Zuordnung später noch, exportiere sie vor „Von vorne beginnen“.</li>
+        <li>Die Zuordnung verschwindet, wenn du den Tab schließt oder von vorne beginnst. Brauchst du sie später noch, exportiere sie vorher.</li>
       </ul>
     </div>
     <section id="notice" class="notice hidden" aria-label="Hinweise für diese Installation"></section>

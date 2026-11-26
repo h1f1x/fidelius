@@ -1,6 +1,6 @@
 # Sensible Inhalte für ChatGPT ersetzen
 
-Kleine Web-App, die Texte anonymisiert, bevor man sie in ChatGPT, Claude oder einen anderen
+Kleine Web-App, die sensible Angaben in Texten durch Platzhalter ersetzt, bevor man sie in ChatGPT, Claude oder einen anderen
 KI-Dienst einfügt, und die Antwort anschließend wieder zurückübersetzt. Alle Modelle laufen in den
 eigenen Containern: Der Text geht an keinen externen Dienst, er bleibt auf dem Rechner oder Server,
 auf dem die App läuft.
@@ -9,7 +9,7 @@ auf dem die App läuft.
 
 1. **Laya bewertet** den ganzen Text: Enthält er personenbezogene Daten? Drei Fragen, der Höchstwert
    über alle Absätze zählt. Unter dem Schwellwert (Standard 0,5) endet der Lauf, außer der Text
-   enthält einen expliziten Euro-Betrag. „Trotzdem anonymisieren“ überspringt das Gate.
+   enthält einen expliziten Euro-Betrag. „Trotzdem ersetzen“ überspringt das Gate.
 2. **Drei Erkenner finden Treffer**, parallel:
    - GLiNER2-PII (`fastino/gliner2-privacy-filter-PII-multi`), mehrsprachig, 42 PII-Labels
    - spaCy `de_core_news_lg` für Personen, Orte, Organisationen
@@ -94,14 +94,14 @@ Zeile mit Zusammenfassung zusammen und lässt sich per Klick wieder aufklappen. 
 erreichte Schritte zeigen „wartet“.
 
 1. **Text einfügen.** Eingefügter Text wird sofort geprüft, getippter Text nach Klick auf
-   „Anonymisieren“ (auch Cmd/Ctrl+Enter). Unter dem Feld lässt sich ein Beispiel wählen; ein Dialog zeigt
+   „Angaben ersetzen“ (auch Cmd/Ctrl+Enter). Unter dem Feld lässt sich ein Beispiel wählen; ein Dialog zeigt
    seinen Anfang und fragt, bevor es den Text im Feld ersetzt. Die
    Einschätzung zeigt ein rot-grüner Balken mit Wortstufe („sehr unwahrscheinlich“ bis „sehr
-   sicher“). Ab „wahrscheinlich“ wird direkt anonymisiert, und Schritt 2 öffnet sich. Sonst bleibt
-   Schritt 1 offen und bietet „Trotzdem anonymisieren“ an.
-2. **Prüfen und in die KI kopieren.** „Anonymisierter Text“ mit zwei Reitern: „mit Markierungen“
+   sicher“). Ab „wahrscheinlich“ wird direkt ersetzt, und Schritt 2 öffnet sich. Sonst bleibt
+   Schritt 1 offen und bietet „Trotzdem ersetzen“ an.
+2. **Prüfen und in die KI kopieren.** „Text mit Platzhaltern“ mit zwei Reitern: „mit Markierungen“
    (Original durchgestrichen, Platzhalter farbig dahinter) und „so wie er kopiert wird“. Der
-   Kopierknopf liefert immer nur den anonymisierten Text. Klick auf eine Stelle öffnet ein Popup:
+   Kopierknopf liefert immer nur den Text mit Platzhaltern. Klick auf eine Stelle öffnet ein Popup:
    Art als farbige Chips wählen oder den Schalter „Wird ersetzt“ auf „Bleibt stehen“ stellen. Die
    Änderung gilt für alle Vorkommen desselben Werts. Darunter die Zuordnungstabelle mit
    Export/Import. Erledigt ist der Schritt, sobald der Kopierknopf erfolgreich kopiert hat oder in
@@ -116,9 +116,9 @@ Jede Änderung am Text in Schritt 1 verwirft das alte Ergebnis, die Schritte beg
 **Expertenmodus** (Schalter oben rechts, wird im Browser gemerkt) zeigt zusätzlich an jedem Treffer
 die Quellen (**G** GLiNER2-PII, **S** spaCy, **R** Regex, **L✓/L✗** Laya-Urteil), die Spalte
 „Quellen“ in der Tabelle, die Laufzeiten und zwei Einstellungen: ab welcher Einschätzung
-automatisch anonymisiert wird und ob Laya jeden Treffer bestätigt.
+automatisch ersetzt wird und ob Laya jeden Treffer bestätigt.
 
-## Prüfen, ob die Anonymisierung zu stark oder zu schwach ist
+## Prüfen, ob zu viel oder zu wenig ersetzt wird
 
 `examples/` enthält acht deutsche Beispielmails (Schadenmeldung, Vertragsänderung mit IBAN,
 Bewerbung, harmlose Terminmail, Mehrdeutigkeiten wie „Müller Gruppe“ und „Essen“, Mailkette mit
@@ -198,7 +198,7 @@ Kategorien, Farben, Label-Zuordnungen und die Laya-Fragen stehen in `app/fideliu
   Finder. Seine Kategorieurteile sind schwankend; deshalb darf es nur sehr sicher ablehnen.
 - Wörter, die Ort und Sache zugleich sind („Essen“), werden als Ort erkannt. Per Klick ablehnen.
 - Firmennamen mit Nachnamen („Malerbetrieb Lutz“) werden teils als Person erkannt. Für die
-  Anonymisierung ist das unschädlich, der Platzhalter ist nur anders benannt.
+  Ersetzung ist das unschädlich, der Platzhalter ist nur anders benannt.
 - Reine Jahreszahlen und Wochentage bleiben stehen. Euro-Beträge werden bei expliziter
   Währungsangabe ersetzt; Zahlen ohne Währung und Beträge in anderen Währungen werden durch
   die neue Betragsregel nicht erfasst.
